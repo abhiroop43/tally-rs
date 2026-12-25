@@ -2,14 +2,11 @@ use std::{env, fs, process::ExitCode};
 
 fn count_words(content: &str) -> usize {
     let mut total = 0;
-    let mut previous = char::MAX;
+    let mut previous = ' ';
 
     for character in content.chars() {
-        if (previous.is_whitespace() || previous == char::MAX)
-            && (character.is_ascii_alphabetic()
-                || character.is_ascii_digit()
-                || character.is_ascii_punctuation())
-        {
+        if previous.is_whitespace() && !character.is_whitespace() {
+            println!("Previous: {}, Char: {}", previous, character);
             total += 1;
         }
 
@@ -42,5 +39,35 @@ fn main() -> ExitCode {
     } else {
         eprintln!("Error: Please pass a valid file path");
         ExitCode::FAILURE
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn count_single_word() {
+        assert_eq!(count_words("hello"), 1);
+    }
+
+    #[test]
+    fn count_non_english_words() {
+        assert_eq!(count_words("go été"), 2);
+    }
+
+    #[test]
+    fn count_double_spaces() {
+        assert_eq!(count_words("  "), 0);
+    }
+
+    #[test]
+    fn count_empty_string() {
+        assert_eq!(count_words(""), 0);
+    }
+
+    #[test]
+    fn count_text_with_newline() {
+        assert_eq!(count_words("butt out bub\n"), 3);
     }
 }
