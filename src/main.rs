@@ -1,33 +1,42 @@
 use std::{env, fs, process::ExitCode};
 
+struct Stats {
+    line: usize,
+    bytes: usize,
+}
+
 fn count_words(content: &str) -> usize {
-    let mut total = 0;
-    let mut previous = ' ';
+    content.split_whitespace().count()
+}
 
-    for character in content.chars() {
-        if previous.is_whitespace() && !character.is_whitespace() {
-            println!("Previous: {}, Char: {}", previous, character);
-            total += 1;
-        }
+fn count_stats(text: &str) -> Stats {
+    let mut result = Stats { line: 0, bytes: 0 };
+    result.line = text.split('\n').count();
+    result.bytes = text.to_string().len();
 
-        previous = character;
-    }
+    result
+}
 
-    total
+fn get_file_name(path: &str) -> Option<&str> {
+    path.split('\u{2f}').next_back()
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
 
     if let Some(file_path) = args.get(1) {
-        println!("File path obtained: {}", file_path);
-
         let contents = fs::read_to_string(file_path);
 
         match contents {
             Ok(data) => {
                 let word_count = count_words(&data);
-                println!("\nWord Count: {}\n", word_count);
+                let stat = count_stats(&data);
+                let file_name = get_file_name(file_path).unwrap_or_default();
+
+                println!(
+                    "\n{} lines, {} words, {} bytes {}\n",
+                    stat.line, word_count, stat.bytes, file_name
+                );
 
                 ExitCode::SUCCESS
             }
